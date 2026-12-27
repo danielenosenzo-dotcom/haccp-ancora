@@ -190,7 +190,7 @@ textarea{resize:vertical;min-height:65px}
 <div class="hdr">
   <div>
     <div class="hdr-logo">⚓ L'Ancora</div>
-    <div class="hdr-sub">Autocontrollo HACCP · v11.44</div>
+    <div class="hdr-sub">Autocontrollo HACCP · v11.45</div>
   </div>
   <div class="hdr-date" id="hdrDate"></div>
 </div>
@@ -306,6 +306,7 @@ textarea{resize:vertical;min-height:65px}
   </div>
   <div class="card">
     <div class="card-t">📋 Abbattimenti Registrati</div>
+    <input type="text" id="abbattCerca" placeholder="🔍 Cerca prodotto già abbattuto..." oninput="renderAbbattLogs()" style="margin-bottom:10px">
     <div id="abbattLogs"><div class="empty"><div class="empty-icon">🧊</div><div class="empty-text">Nessun abbattimento registrato</div></div></div>
   </div>
 </section>
@@ -354,6 +355,7 @@ textarea{resize:vertical;min-height:65px}
   </div>
   <div class="card">
     <div class="card-t">📋 Lotti Registrati</div>
+    <input type="text" id="lottiCerca" placeholder="🔍 Cerca prodotto già registrato..." oninput="renderLottiLogs()" style="margin-bottom:10px">
     <div id="lottiLogs"><div class="empty"><div class="empty-icon">📦</div><div class="empty-text">Nessun lotto registrato</div></div></div>
   </div>
 </section>
@@ -1306,7 +1308,10 @@ function renderLottiLogs(){
   const lotti=ls('lotti');
   const box=document.getElementById('lottiLogs');
   if(!lotti.length){ box.innerHTML='<div class="empty"><div class="empty-icon">📦</div><div class="empty-text">Nessun lotto registrato</div></div>'; return; }
-  box.innerHTML=lotti.slice(0,15).map(l=>{
+  const cerca=(document.getElementById('lottiCerca')?.value||'').trim().toLowerCase();
+  const filtrati=cerca?lotti.filter(l=>(l.prod||'').toLowerCase().includes(cerca)):lotti;
+  if(cerca && !filtrati.length){ box.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Nessun lotto trovato per "'+cerca+'"</div></div>'; return; }
+  box.innerHTML=(cerca?filtrati:filtrati.slice(0,15)).map(l=>{
     const esitoBadge=l.esito==='ok'?'<span class="badge b-g">✅ Conforme</span>':l.esito==='warn'?'<span class="badge b-y">⚠️ Riserva</span>':'<span class="badge b-r">❌ Rifiutato</span>';
     return `<div class="li" style="flex-direction:column;align-items:flex-start;gap:5px;border-left:3px solid var(--gold)">
       <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
@@ -1493,7 +1498,10 @@ function renderAbbattLogs(){
   if(!box) return;
   if(!abb.length){ box.innerHTML='<div class="empty"><div class="empty-icon">🧊</div><div class="empty-text">Nessun abbattimento registrato</div></div>'; return; }
   const abbOrd=[...abb].sort((a,b)=>(b.inizio||'').localeCompare(a.inizio||''));
-  const elenco=abbattMostraTutte?abbOrd:abbOrd.slice(0,10);
+  const cerca=(document.getElementById('abbattCerca')?.value||'').trim().toLowerCase();
+  const filtrati=cerca?abbOrd.filter(a=>(a.prod||'').toLowerCase().includes(cerca)):abbOrd;
+  if(cerca && !filtrati.length){ box.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Nessun abbattimento trovato per "'+cerca+'"</div></div>'; return; }
+  const elenco=(cerca||abbattMostraTutte)?filtrati:filtrati.slice(0,10);
   let html=elenco.map(a=>{
     const esitoBadge=a.esito==='ok'?'<span class="badge b-g">✅ Conforme</span>':'<span class="badge b-r">❌ Non conforme</span>';
     const tipoLabel=a.tipo==='anisakis'?'🐟 Bonifica Anisakis':'❄️ Abbattimento rapido';
@@ -1516,7 +1524,7 @@ function renderAbbattLogs(){
     h+='</div>';
     return h;
   }).join('');
-  if(abb.length>10){
+  if(!cerca && abb.length>10){
     html+=`<button class="btn btn-o" style="margin-top:8px;width:auto" onclick="abbattToggleTutte()">${abbattMostraTutte?'▲ Mostra meno':'▼ Mostra tutte ('+abb.length+')'}</button>`;
   }
   box.innerHTML=html;
