@@ -190,7 +190,7 @@ textarea{resize:vertical;min-height:65px}
 <div class="hdr">
   <div>
     <div class="hdr-logo">⚓ L'Ancora</div>
-    <div class="hdr-sub">Autocontrollo HACCP · v11.43</div>
+    <div class="hdr-sub">Autocontrollo HACCP · v11.44</div>
   </div>
   <div class="hdr-date" id="hdrDate"></div>
 </div>
@@ -1492,7 +1492,8 @@ function renderAbbattLogs(){
   const box=document.getElementById('abbattLogs');
   if(!box) return;
   if(!abb.length){ box.innerHTML='<div class="empty"><div class="empty-icon">🧊</div><div class="empty-text">Nessun abbattimento registrato</div></div>'; return; }
-  const elenco=abbattMostraTutte?abb:abb.slice(0,10);
+  const abbOrd=[...abb].sort((a,b)=>(b.inizio||'').localeCompare(a.inizio||''));
+  const elenco=abbattMostraTutte?abbOrd:abbOrd.slice(0,10);
   let html=elenco.map(a=>{
     const esitoBadge=a.esito==='ok'?'<span class="badge b-g">✅ Conforme</span>':'<span class="badge b-r">❌ Non conforme</span>';
     const tipoLabel=a.tipo==='anisakis'?'🐟 Bonifica Anisakis':'❄️ Abbattimento rapido';
